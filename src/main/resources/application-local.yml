@@ -1,0 +1,68 @@
+# 本地开发环境配置
+spring:
+  application:
+    name: lottery_demo
+
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/lottery?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Redis配置 - 本地无密码版本
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 5000ms
+      connect-timeout: 10000ms
+
+  # RabbitMQ配置 - 本地默认配置
+  rabbitmq:
+    host: localhost
+    port: 15672
+    username: guest
+    password: guest
+    virtual-host: /
+
+# MyBatis-Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.example.lottery_demo.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    call-setters-on-nulls: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: AUTO
+      field-strategy: NOT_NULL
+      column-underline: true
+      capital-mode: true
+    banner: false
+
+# 抽奖系统配置
+lottery:
+  redis:
+    stock-prefix: "lottery:stock:"
+    lock-prefix: "lottery:lock:"
+    user-limit-prefix: "lottery:user:limit:"
+    lock-timeout: 10
+  mq:
+    exchange-name: "lottery.exchange"
+    prize-notify-queue: "lottery.prize.notify"
+    reward-notify-queue: "lottery.reward.notify"
+  compensation:
+    max-retry: 3
+    retry-interval: 300
+
+# 日志配置
+logging:
+  level:
+    com.example.lottery_demo: INFO
+    org.springframework.data.redis: INFO
+    org.springframework.amqp: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

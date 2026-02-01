@@ -1,0 +1,58 @@
+# 调试配置 - 禁用RabbitMQ，专注于库存同步测试
+spring:
+  application:
+    name: lottery_demo
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/lottery?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Redis配置 - 最简化
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 5000ms
+
+  # 暂时禁用RabbitMQ和其他自动配置
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.example.lottery_demo.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: AUTO
+    banner: false
+
+# 抽奖系统配置
+lottery:
+  redis:
+    stock-prefix: "lottery:stock:"
+    lock-prefix: "lottery:lock:"
+    user-limit-prefix: "lottery:user:limit:"
+    lock-timeout: 10
+
+  # 库存同步配置
+  stock:
+    sync:
+      enabled: true
+      interval: 60000  # 1分钟，方便测试
+      batch-size: 100
+      retry-times: 3
+
+# 日志配置
+logging:
+  level:
+    com.example.lottery_demo: DEBUG
+    org.springframework.data.redis: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
